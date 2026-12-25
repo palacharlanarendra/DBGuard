@@ -27,6 +27,8 @@ class RiskyTypeChangeRule(Rule):
             return []
 
         table = get_table_name(op, arg_index=0)
+        if table and table in op.newly_created_tables:
+            return []
         column = get_column_name(op, arg_index=1)
         new_type = op.kwargs["type_"].source
         old_type = op.kwargs["existing_type"].source if "existing_type" in op.kwargs else None

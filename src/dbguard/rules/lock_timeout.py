@@ -5,20 +5,21 @@ from __future__ import annotations
 import re
 
 from dbguard.models import Dialect, Finding, MigrationOperation, Severity
-from dbguard.rules.base import Rule
+from dbguard.rules.base import Rule, get_table_name
 from dbguard.rules.raw_sql import RawSqlDangerRule
 
 _LOCK_TIMEOUT_RE = re.compile(r"\bSET\s+(?:LOCAL\s+)?lock_timeout\b", re.IGNORECASE)
-_DDL_OPS = {
-    "add_column",
-    "alter_column",
-    "drop_column",
-    "drop_table",
-    "rename_table",
-    "create_foreign_key",
-    "create_unique_constraint",
-    "create_check_constraint",
+_DDL_TABLE_ARG_INDEX: dict[str, int] = {
+    "add_column": 0,
+    "alter_column": 0,
+    "drop_column": 0,
+    "drop_table": 0,
+    "rename_table": 0,
+    "create_foreign_key": 1,
+    "create_unique_constraint": 1,
+    "create_check_constraint": 1,
 }
+_DDL_OPS = set(_DDL_TABLE_ARG_INDEX)
 
 
 class MissingLockTimeoutRule(Rule):
@@ -47,7 +48,16 @@ class MissingLockTimeoutRule(Rule):
         if dialect != Dialect.POSTGRESQL:
             return []
 
-        ddl_ops = [op for op in operations if op.op_name in _DDL_OPS and not self.is_ignored(op)]
+        ddl_ops = [
+            op
+            for op in operations
+            if op.op_name in _DDL_OPS
+            and not self.is_ignored(op)
+            and (
+                get_table_name(op, arg_index=_DDL_TABLE_ARG_INDEX[op.op_name])
+                not in op.newly_created_tables
+            )
+        ]
         if not ddl_ops:
             return []
 

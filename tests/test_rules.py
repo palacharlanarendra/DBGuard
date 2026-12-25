@@ -230,6 +230,32 @@ def upgrade():
         findings_ok = analyze_operations(ops_ok, file_path="migration.py", dialect=Dialect.POSTGRESQL)
         self.assertEqual(findings_ok, [])
 
+    def test_new_table_in_same_migration_skips_false_positives(self) -> None:
+        src = """
+def upgrade():
+    op.create_table(
+        "invoices",
+        sa.Column("id", sa.Integer(), primary_key=True),
+    )
+    op.add_column("invoices", sa.Column("total", sa.Integer(), nullable=False))
+    op.create_index("ix_invoices_total", "invoices", ["total"])
+    op.create_check_constraint("ck_invoices_total", "invoices", "total >= 0")
+    op.create_unique_constraint("uq_invoices_id", "invoices", ["id"])
+"""
+        ops = parse_migration_source(src, file_path="migration.py")
+        findings = analyze_operations(ops, file_path="migration.py", dialect=Dialect.POSTGRESQL)
+        self.assertEqual(findings, [])
+
+    def test_python_default_without_server_default_hint(self) -> None:
+        src = """
+def upgrade():
+    op.add_column("orders", sa.Column("status", sa.String(20), nullable=False, default="pending"))
+"""
+        findings = self._analyze(src)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0].rule_id, "DBG002")
+        self.assertIn("server_default=", findings[0].risk)
+
     def test_inline_ignore_comment(self) -> None:
         src = """
 def upgrade():

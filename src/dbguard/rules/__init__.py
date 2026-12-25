@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from dbguard.models import Dialect, Finding, MigrationOperation
-from dbguard.rules.base import Rule
+from dbguard.rules.base import Rule, get_table_name
 from dbguard.rules.drop_operations import DropOperationsRule
 from dbguard.rules.lock_timeout import MissingLockTimeoutRule
 from dbguard.rules.non_concurrent_index import NonConcurrentIndexRule
@@ -37,9 +37,21 @@ def analyze_operations(
 ) -> list[Finding]:
     """Run enabled rules over parsed migration operations and return findings."""
     global_ignores = {r.strip().lower() for r in (ignored_rules or set())}
-    filtered_ops = [
-        op for op in operations if include_downgrade or op.function_name != "downgrade"
-    ]
+    filtered_ops = sorted(
+        (op for op in operations if include_downgrade or op.function_name != "downgrade"),
+        key=lambda op: op.line,
+    )
+
+    # Track tables created earlier in the same migration so rules can avoid
+    # false-positive lock/backfill warnings on brand-new empty tables.
+    created_so_far: set[str] = set()
+    for op in filtered_ops:
+        op.newly_created_tables = frozenset(created_so_far)
+        if op.op_name == "create_table":
+            table_name = get_table_name(op, arg_index=0)
+            if table_name:
+                created_so_far.add(table_name)
+
     findings: list[Finding] = []
 
     for rule in rules:

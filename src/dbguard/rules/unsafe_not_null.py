@@ -67,7 +67,19 @@ class UnsafeNotNullRule(Rule):
             return []
 
         table = get_table_name(op, arg_index=0)
+        if table and table in op.newly_created_tables:
+            return []
         column = col_info["name"].as_str() if "name" in col_info else None
+
+        risk = (
+            "Adding a NOT NULL column without a server_default fails immediately if the "
+            "table already contains rows, and can acquire an exclusive table lock."
+        )
+        if "default" in col_info:
+            risk += (
+                " Note: SQLAlchemy's `default=` only runs in Python and does NOT populate "
+                "existing database rows—use `server_default=` or backfill instead."
+            )
 
         return [
             Finding(
@@ -81,10 +93,7 @@ class UnsafeNotNullRule(Rule):
                 table=table,
                 column=column,
                 dialect=dialect,
-                risk=(
-                    "Adding a NOT NULL column without a server_default fails immediately if the "
-                    "table already contains rows, and can acquire an exclusive table lock."
-                ),
+                risk=risk,
                 recommendation=self._not_null_recommendation(dialect),
             )
         ]
@@ -100,6 +109,8 @@ class UnsafeNotNullRule(Rule):
             return []
 
         table = get_table_name(op, arg_index=0)
+        if table and table in op.newly_created_tables:
+            return []
         column = get_column_name(op, arg_index=1)
 
         return [

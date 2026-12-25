@@ -110,6 +110,7 @@ class MigrationOperation:
     in_batch_table: str | None = None
     in_autocommit: bool = False
     ignored_rules: set[str] = field(default_factory=set)
+    newly_created_tables: frozenset[str] = field(default_factory=frozenset)
 
 
 @dataclass

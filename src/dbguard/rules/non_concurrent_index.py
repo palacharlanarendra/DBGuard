@@ -28,6 +28,7 @@ class NonConcurrentIndexRule(Rule):
             return []
 
         table = get_table_name(op, arg_index=1)
+        is_new_table = bool(table and table in op.newly_created_tables)
         index_arg = op.kwargs.get("index_name") or (op.args[0] if op.args else None)
         index_name = index_arg.as_str() or index_arg.source if index_arg else None
         op_label = "CREATE INDEX" if op.op_name == "create_index" else "DROP INDEX"
@@ -37,6 +38,8 @@ class NonConcurrentIndexRule(Rule):
             is_concurrent = pg_concurrent is not None and pg_concurrent.as_bool() is True
 
             if not is_concurrent:
+                if is_new_table:
+                    return []
                 return [
                     Finding(
                         rule_id=self.rule_id,
@@ -89,6 +92,8 @@ class NonConcurrentIndexRule(Rule):
             return []
 
         if dialect == Dialect.MYSQL:
+            if is_new_table:
+                return []
             mysql_lock = op.kwargs.get("mysql_lock")
             if mysql_lock and mysql_lock.as_str() and mysql_lock.as_str().upper() == "NONE":
                 return []

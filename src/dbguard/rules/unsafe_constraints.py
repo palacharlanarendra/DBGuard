@@ -50,6 +50,8 @@ class UnsafeConstraintsRule(Rule):
             or (op.kwargs["source_table"].as_str() if "source_table" in op.kwargs else None)
             or (op.args[1].as_str() if not op.in_batch_table and len(op.args) > 1 else None)
         )
+        if source_table and source_table in op.newly_created_tables:
+            return []
         return [
             Finding(
                 rule_id=self.rule_id,
@@ -93,6 +95,8 @@ class UnsafeConstraintsRule(Rule):
             or (op.kwargs["table_name"].as_str() if "table_name" in op.kwargs else None)
             or (op.args[1].as_str() if not op.in_batch_table and len(op.args) > 1 else None)
         )
+        if table and table in op.newly_created_tables:
+            return []
         return [
             Finding(
                 rule_id=self.rule_id,
@@ -131,6 +135,8 @@ class UnsafeConstraintsRule(Rule):
             or (op.kwargs["table_name"].as_str() if "table_name" in op.kwargs else None)
             or (op.args[1].as_str() if not op.in_batch_table and len(op.args) > 1 else None)
         )
+        if table and table in op.newly_created_tables:
+            return []
         return [
             Finding(
                 rule_id=self.rule_id,
