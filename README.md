@@ -1,5 +1,10 @@
 # DBGuard
 
+[![PyPI version](https://img.shields.io/pypi/v/dbguard-cli)](https://pypi.org/project/dbguard-cli/)
+[![Python versions](https://img.shields.io/pypi/pyversions/dbguard-cli)](https://pypi.org/project/dbguard-cli/)
+[![CI](https://github.com/palacharlanarendra/DBGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/palacharlanarendra/DBGuard/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/palacharlanarendra/DBGuard/blob/main/pyproject.toml)
+
 **Catch dangerous Alembic database migrations before production.**
 
 DBGuard statically analyzes your Alembic migration files using Python's AST—no database connection required—and flags destructive or lock-heavy operations with actionable **expand-and-contract** recommendations.
