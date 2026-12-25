@@ -7,7 +7,7 @@ DBGuard statically analyzes your Alembic migration files using Python's AST—no
 ## Installation
 
 ```bash
-pip install dbguard
+pip install dbguard-cli
 ```
 
 ## Quick Start
