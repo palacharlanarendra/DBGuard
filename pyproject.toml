@@ -27,6 +27,11 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/palacharlanarendra/DBGuard"
+Repository = "https://github.com/palacharlanarendra/DBGuard"
+Issues = "https://github.com/palacharlanarendra/DBGuard/issues"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
