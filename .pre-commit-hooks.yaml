@@ -1,0 +1,7 @@
+- id: dbguard
+  name: DBGuard Migration Safety Check
+  description: Catch dangerous Alembic database migrations before production.
+  entry: dbguard check
+  language: python
+  types: [python]
+  files: ^(alembic|migrations|db/migrations)/versions/.*\.py$
